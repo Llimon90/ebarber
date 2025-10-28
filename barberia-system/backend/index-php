@@ -1,0 +1,37 @@
+<?php
+// Router simple para la API
+$request = $_SERVER['REQUEST_URI'];
+$method = $_SERVER['REQUEST_METHOD'];
+
+// Remover query string
+$path = parse_url($request, PHP_URL_PATH);
+$path = str_replace('/barberia/backend', '', $path); // Ajustar según tu estructura
+
+// Routing
+switch($path) {
+    case '/clientes':
+    case '/clientes/':
+        include 'controllers/clientes_controller.php';
+        break;
+        
+    case '/visitas':
+    case '/visitas/':
+        include 'controllers/visitas_controller.php';
+        break;
+        
+    case '/citas':
+    case '/citas/':
+        include 'controllers/citas_controller.php';
+        break;
+        
+    case '/barberos':
+    case '/barberos/':
+        include 'controllers/barberos_controller.php';
+        break;
+        
+    default:
+        http_response_code(404);
+        echo json_encode(array("message" => "Endpoint no encontrado"));
+        break;
+}
+?>

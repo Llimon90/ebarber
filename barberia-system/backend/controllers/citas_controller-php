@@ -1,0 +1,106 @@
+<?php
+header("Access-Control-Allow-Origin: *");
+header("Content-Type: application/json; charset=UTF-8");
+header("Access-Control-Allow-Methods: POST, GET, PUT, OPTIONS");
+header("Access-Control-Max-Age: 3600");
+header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
+
+include_once '../config/database.php';
+include_once '../models/Cita.php';
+include_once '../models/Barbero.php';
+include_once '../models/Cliente.php';
+
+$database = new Database();
+$db = $database->getConnection();
+
+$cita = new Cita($db);
+$barbero = new Barbero($db);
+$cliente = new Cliente($db);
+
+$method = $_SERVER['REQUEST_METHOD'];
+
+switch($method) {
+    case 'GET':
+        if(isset($_GET['barbero_id'])) {
+            $fecha = $_GET['fecha'] ?? date('Y-m-d');
+            $stmt = $cita->obtenerCitasBarbero($_GET['barbero_id'], $fecha);
+            $citas = array();
+            
+            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                $cita_item = array(
+                    "id" => $row['id'],
+                    "cliente_nombre" => $row['cliente_nombre'],
+                    "servicio" => $row['servicio'],
+                    "fecha_hora" => $row['fecha_hora'],
+                    "estado" => $row['estado'],
+                    "notas" => $row['notas']
+                );
+                array_push($citas, $cita_item);
+            }
+            
+            http_response_code(200);
+            echo json_encode($citas);
+        }
+        break;
+        
+    case 'POST':
+        $data = json_decode(file_get_contents("php://input"));
+        
+        if(!empty($data->cliente_id) && !empty($data->barbero_id) && 
+           !empty($data->servicio_id) && !empty($data->fecha_hora)) {
+            
+            // Verificar disponibilidad
+            if($cita->verificarDisponibilidad($data->barbero_id, $data->fecha_hora)) {
+                $cita->cliente_id = $data->cliente_id;
+                $cita->barbero_id = $data->barbero_id;
+                $cita->servicio_id = $data->servicio_id;
+                $cita->fecha_hora = $data->fecha_hora;
+                $cita->notas = $data->notas ?? '';
+                
+                if($cita->crear()) {
+                    http_response_code(201);
+                    echo json_encode(array(
+                        "message" => "Cita creada exitosamente",
+                        "cita_id" => $cita->id
+                    ));
+                } else {
+                    http_response_code(503);
+                    echo json_encode(array("message" => "Error al crear cita"));
+                }
+            } else {
+                http_response_code(409);
+                echo json_encode(array("message" => "Horario no disponible"));
+            }
+        } else {
+            http_response_code(400);
+            echo json_encode(array("message" => "Datos incompletos"));
+        }
+        break;
+        
+    case 'PUT':
+        $data = json_decode(file_get_contents("php://input"));
+        
+        if(!empty($data->cita_id) && !empty($data->estado)) {
+            if($cita->actualizarEstado($data->cita_id, $data->estado)) {
+                http_response_code(200);
+                echo json_encode(array("message" => "Estado de cita actualizado"));
+            } else {
+                http_response_code(503);
+                echo json_encode(array("message" => "Error al actualizar cita"));
+            }
+        } else {
+            http_response_code(400);
+            echo json_encode(array("message" => "Datos incompletos"));
+        }
+        break;
+        
+    case 'OPTIONS':
+        http_response_code(200);
+        break;
+        
+    default:
+        http_response_code(405);
+        echo json_encode(array("message" => "Método no permitido"));
+        break;
+}
+?>

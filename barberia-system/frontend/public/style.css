@@ -1,0 +1,29 @@
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.card {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border: none;
+}
+
+#qr-reader {
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+    color: #155724;
+}
+
+.table th {
+    background-color: #343a40;
+    color: white;
+}

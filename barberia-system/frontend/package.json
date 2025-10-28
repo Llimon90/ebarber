@@ -1,0 +1,12 @@
+{
+  "name": "barberia-frontend",
+  "version": "1.0.0",
+  "description": "Frontend para sistema de barbería",
+  "main": "index.html",
+  "scripts": {
+    "dev": "php -S localhost:3000",
+    "build": "echo 'No build process needed for static site'"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
